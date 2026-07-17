@@ -1,0 +1,2 @@
+# 额外依赖（在已有环境基础上补充）
+pip install langchain-openai langchain-chroma chromadb diskcache python-multipart httpx aiofiles python-jose passlib[bcrypt]
