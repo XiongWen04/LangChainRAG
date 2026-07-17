@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { authApi, type UserInfo } from '../api/auth';
 
+// 用于跨 store 重置，避免循环依赖
+let _resetChat: (() => void) | null = null;
+export function registerChatReset(fn: () => void) {
+  _resetChat = fn;
+}
+
 interface AuthState {
   user: UserInfo | null;
   loading: boolean;
@@ -19,6 +25,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   initialized: false,
 
   login: async (username, password) => {
+    // 切换账号时先清除旧数据
+    _resetChat?.();
     const res = await authApi.login({ username, password });
     localStorage.setItem('access_token', res.data.access_token);
     localStorage.setItem('refresh_token', res.data.refresh_token);
@@ -34,6 +42,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    _resetChat?.();
     set({ user: null });
   },
 

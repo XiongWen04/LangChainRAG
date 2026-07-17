@@ -73,11 +73,16 @@ DASHSCOPE_API_KEY=your_api_key_here
 - **用户系统** — 注册、登录、JWT 认证、修改密码
 - **权限控制** — 管理员（admin）管理知识库，普通用户仅问答
 - **知识库管理** — 上传文档（PDF/DOCX/MD/TXT）、查看列表、删除文档、统计
-- **RAG 问答** — 向量检索 + 大模型回答 + 引用来源标注 `[1]` `[2]`
+- **RAG 问答** — 向量检索 + 大模型回答 + 引用来源标注 `[source:N]`
 - **流式输出** — SSE 实时展示 AI 打字机效果
 - **多会话管理** — 每个用户独立会话列表，历史记录持久化
 - **自动标题** — 根据首条消息自动生成会话标题
 - **Markdown 渲染** — AI 回复支持代码块、表格、列表
+- **深色/浅色主题** — 右上角一键切换，持久化保存偏好
+- **侧边栏自适应** — 桌面端展开，窄屏自动收缩为图标模式
+- **密码错误提示** — 登录时明确显示"密码错误"而非通用提示
+- **对话上下文连贯** — 多轮对话包含 AI 回复历史，避免重复回答
+- **UI 美化** — 统一配色、动画过渡、响应式布局、圆角卡片设计
 
 ### ⬜ 待优化
 
@@ -92,9 +97,12 @@ DASHSCOPE_API_KEY=your_api_key_here
 ```
 langchain-rag/
 ├── start.bat                     # 一键启动脚本
+├── CLAUDE.md                     # 项目文档（AI 辅助配置）
 ├── backend/
+│   ├── main.py                   # FastAPI 入口
+│   ├── requirements.txt          # Python 依赖
+│   ├── .env                      # API Key 配置
 │   ├── app/
-│   │   ├── main.py               # FastAPI 入口
 │   │   ├── config.py             # 配置（环境变量）
 │   │   ├── database.py           # 数据库连接
 │   │   ├── api/                  # API 路由
@@ -105,6 +113,10 @@ langchain-rag/
 │   │   ├── models/               # SQLAlchemy 模型
 │   │   ├── schemas/              # Pydantic 数据校验
 │   │   ├── services/             # 业务逻辑层
+│   │   │   ├── auth_service.py
+│   │   │   ├── user_service.py
+│   │   │   ├── kb_service.py     # 文档上传/解析/向量化
+│   │   │   └── chat_service.py   # 多会话RAG问答
 │   │   ├── rag/                  # RAG 核心
 │   │   │   ├── pipeline.py       # RAG 主流程（流式）
 │   │   │   ├── chunking.py       # 文本分块
@@ -112,22 +124,36 @@ langchain-rag/
 │   │   │   ├── embedding.py      # 向量嵌入
 │   │   │   └── citation.py       # 引用标注
 │   │   └── core/                 # 工具（JWT、权限）
-│   ├── requirements.txt
-│   └── .env                      # API Key 配置
+│   │       ├── security.py
+│   │       ├── deps.py
+│   │       └── permissions.py
+│   └── tests/                    # 后端测试
 ├── frontend/
-│   ├── src/
-│   │   ├── api/                  # API 接口层（Axios）
-│   │   ├── stores/               # Zustand 状态管理
-│   │   ├── pages/                # 页面组件
-│   │   │   ├── Login.tsx
-│   │   │   ├── Register.tsx
-│   │   │   ├── Chat.tsx          # 问答对话页
-│   │   │   ├── KbManage.tsx      # 知识库管理（admin）
-│   │   │   └── Profile.tsx       # 个人信息
-│   │   └── components/           # 通用组件
+│   ├── package.json
 │   ├── vite.config.ts
-│   └── package.json
-└── CLAUDE.md
+│   └── src/
+│       ├── api/                  # API 接口层（Axios）
+│       │   ├── client.ts         # 拦截器/鉴权
+│       │   ├── auth.ts
+│       │   ├── kb.ts
+│       │   └── chat.ts
+│       ├── stores/               # Zustand 状态管理
+│       │   ├── authStore.ts      # 用户 + 主题状态
+│       │   └── chatStore.ts      # 会话 + 编辑状态
+│       ├── pages/                # 页面组件
+│       │   ├── Login.tsx         # 登录（含错误提示）
+│       │   ├── Register.tsx      # 注册
+│       │   ├── Chat.tsx          # 问答对话（流式渲染+引用面板）
+│       │   ├── KbManage.tsx      # 知识库管理（admin）
+│       │   └── Profile.tsx       # 个人信息
+│       ├── components/           # 通用组件
+│       │   ├── Layout.tsx        # 布局（侧边栏+主题切换+响应式）
+│       │   ├── ProtectedRoute.tsx
+│       │   └── ChangePasswordModal.tsx
+│       └── index.css             # 全局样式（主题变量+动画）
+└── .claude/
+    ├── agents/                   # AI 辅助代理配置
+    └── skills/                   # AI 辅助技能
 ```
 
 ## API 接口

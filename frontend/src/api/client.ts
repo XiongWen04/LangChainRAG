@@ -17,14 +17,18 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// 响应拦截器：自动处理 token 过期
+// 响应拦截器：自动处理 token 过期（排除登录接口）
 client.interceptors.response.use(
   (res) => res,
   async (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      window.location.href = '/login';
+      const url = error.config?.url || '';
+      // 登录接口的 401 是正常业务错误（密码错误等），不触发跳转
+      if (!url.includes('/auth/login')) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

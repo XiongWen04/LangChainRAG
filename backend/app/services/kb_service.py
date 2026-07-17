@@ -70,7 +70,11 @@ class KbService:
         try:
             # 解析文档
             loader_class = LOADER_MAP[doc_type]
-            loader = loader_class(save_path)
+            # Windows 下 TextLoader 默认编码非 UTF-8，显式指定
+            loader_kwargs = {}
+            if loader_class == TextLoader:
+                loader_kwargs["encoding"] = "utf-8"
+            loader = loader_class(save_path, **loader_kwargs)
             lc_docs = loader.load()
 
             # 分块
@@ -100,9 +104,8 @@ class KbService:
                     }
                 ))
 
-            # 存入向量库
+            # 存入向量库（新版 Chroma 自动持久化）
             vector_store.add_documents(lc_chunks)
-            vector_store.persist()
 
             # 保存分块记录到数据库
             for i, chunk_text_content in enumerate(chunks):
@@ -167,7 +170,6 @@ class KbService:
                         ids_to_delete.append(docs_in_store["ids"][i])
                 if ids_to_delete:
                     vector_store.delete(ids_to_delete)
-                    vector_store.persist()
         except Exception:
             pass  # 向量删除失败不影响数据库删除
 

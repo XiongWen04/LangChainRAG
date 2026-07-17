@@ -78,13 +78,12 @@ class ChatService:
             conv.title = content[:50] + ("..." if len(content) > 50 else "")
             self.db.commit()
 
-        # 获取历史消息
+        # 获取历史消息（包括 AI 回复，让模型知道已经回答过什么）
         history_msgs = self.db.query(Message).filter(
             Message.conversation_id == conv_id,
-            Message.role == "user",
         ).order_by(Message.created_at.asc()).all()
 
-        conversation_history = [{"role": "user", "content": m.content} for m in history_msgs[:-1]]
+        conversation_history = [{"role": m.role, "content": m.content} for m in history_msgs[:-1]]
 
         # 流式 RAG 查询
         full_answer = ""
@@ -136,13 +135,12 @@ class ChatService:
             conv.title = content[:50] + ("..." if len(content) > 50 else "")
             self.db.commit()
 
-        # 获取历史消息
+        # 获取历史消息（包括 AI 回复）
         history_msgs = self.db.query(Message).filter(
             Message.conversation_id == conv_id,
-            Message.role == "user",
         ).order_by(Message.created_at.asc()).all()
 
-        conversation_history = [{"role": "user", "content": m.content} for m in history_msgs[:-1]]
+        conversation_history = [{"role": m.role, "content": m.content} for m in history_msgs[:-1]]
 
         # 执行 RAG 查询
         answer, citations = await rag_query_with_citations(content, conversation_history)

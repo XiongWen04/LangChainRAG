@@ -18,6 +18,7 @@ interface ChatState {
   setCitations: (citations: Citation[]) => void;
   setStreaming: (v: boolean) => void;
   generateTitle: (id: string, msg: string) => void;
+  reset: () => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -122,7 +123,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     get().loadConversations();
   },
 
-  appendStreamToken: (token) => {
+  appendStreamToken: (_token) => {
     // SSE 方式已在上方实现
   },
 
@@ -136,4 +137,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
       conversations: s.conversations.map((c) => (c.id === id ? { ...c, title } : c)),
     }));
   },
+
+  reset: () => set({
+    conversations: [],
+    currentConvId: null,
+    messages: [],
+    citations: [],
+    streaming: false,
+    totalConv: 0,
+  }),
 }));
